@@ -23,7 +23,9 @@ import {
 import {db} from './db.ts';
 import {buildProjectZipBuffer} from './zipBuilder.ts';
 
-const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
+const UPLOAD_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'civicsaathi-uploads')
+  : path.resolve(import.meta.dirname, '..', 'uploads');
 if (!fs.existsSync(UPLOAD_DIR)) {
   fs.mkdirSync(UPLOAD_DIR, {recursive: true});
 }

@@ -23,16 +23,14 @@ const ALLOWED_ROOT_FILES = new Set([
   'README.md',
   'package.json',
   'bun.lock',
-  'tsconfig.json',
-  'vite.config.ts',
-  'index.html',
   'metadata.json',
+  'vercel.json',
   '.env.example',
   '.gitignore',
-  'server.ts',
 ]);
 
-const ALLOWED_DIRS = ['src', 'server', 'public'];
+const ALLOWED_DIRS = ['frontend', 'backend', 'api'];
+const IGNORED_NAMES = new Set(['node_modules', 'dist', 'dev-dist', 'data', 'uploads', '.git']);
 
 function collectFiles(rootDir: string): Array<{relPath: string; absPath: string}> {
   const results: Array<{relPath: string; absPath: string}> = [];
@@ -53,7 +51,7 @@ function collectFiles(rootDir: string): Array<{relPath: string; absPath: string}
     const entries = fs.readdirSync(dirAbs, {withFileTypes: true});
     for (const entry of entries) {
       if (entry.isSymbolicLink()) continue;
-      if (entry.name.startsWith('.env')) continue;
+      if (entry.name.startsWith('.env') || IGNORED_NAMES.has(entry.name)) continue;
       const abs = path.resolve(dirAbs, entry.name);
       if (!abs.startsWith(rootDir + path.sep)) continue;
       const rel = `${dirRel}/${entry.name}`;
@@ -72,7 +70,7 @@ function collectFiles(rootDir: string): Array<{relPath: string; absPath: string}
   return results.sort((a, b) => a.relPath.localeCompare(b.relPath));
 }
 
-export function buildProjectZipBuffer(rootDir = process.cwd()): Buffer {
+export function buildProjectZipBuffer(rootDir = path.resolve(import.meta.dirname, '..', '..')): Buffer {
   const safeRoot = path.resolve(rootDir);
   const files = collectFiles(safeRoot);
 

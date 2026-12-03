@@ -4,7 +4,9 @@ import fs from 'fs';
 import path from 'path';
 import {hashPassword} from './auth.ts';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'civicsaathi-data')
+  : path.resolve(import.meta.dirname, '..', 'data');
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, {recursive: true});
 }

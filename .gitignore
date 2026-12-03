@@ -5,7 +5,11 @@ dev-dist/
 data/
 uploads/
 coverage/
+.vercel
 .DS_Store
 *.log
 .env*
 !.env.example
+
+.vercel
+.env*
